@@ -1,0 +1,69 @@
+import ollama from 'ollama';
+import { fetchJoke, fetchJokeToolDefinition } from '../functions/joke';
+import { fetchCountryData, fetchCountryDataToolDefinition } from '../functions/countries';
+
+// Configuration
+const debug = true;
+const model = 'granite4:tiny-h';
+const log = debug ? console.log : () => { };
+
+// Mapping of available functions
+const availableFunctions = {
+    fetchJoke: fetchJoke,
+    fetchCountryData: fetchCountryData
+};
+
+const tools = [fetchJokeToolDefinition, fetchCountryDataToolDefinition];
+
+// Export the main function
+export async function main() {
+    // Get message from command line arguments
+    const userMessage = process.argv.slice(2).join(' ') || 'Tell me a joke';
+    log('Pregunta:', userMessage);
+
+    const messages: { role: string; content: string }[] = [
+        { role: 'user', content: userMessage }
+    ];
+
+    const response = await ollama.chat({ // Initial request 
+        model: model,
+        messages: messages,
+        tools: tools
+    });
+
+    if (response.message.tool_calls) { // If there are tool calls
+
+        messages.push(response.message); // Add model response to messages
+
+        for (const tool of response.message.tool_calls) {
+
+            const functionName = tool.function.name as keyof typeof availableFunctions;
+            const functionToCall = availableFunctions[functionName];
+
+            if (functionToCall) {
+                log(`\n🔧 Ejecutando: ${functionName}`);
+                const output = await functionToCall(tool.function.arguments as any); // Call the function
+                messages.push({
+                    role: 'tool',
+                    content: JSON.stringify(output),
+                });
+            } else {
+                log(`❌ Función ${functionName} no encontrada`);
+            }
+        }
+
+        const toolsResponse = await ollama.chat({ // Process tool outputs
+            model: model,
+            messages: messages
+        });
+
+        console.log('Response:\n', toolsResponse.message.content); // response
+    } else {
+        console.log('Response:\n', response.message.content); // response
+    }
+}
+
+// Execute the function if this file is run directly
+if (require.main === module) {
+    main().catch(console.error);
+}
