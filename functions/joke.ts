@@ -21,3 +21,12 @@ export const fetchJokeToolDefinition = {
         }
     }
 };
+
+export const joke = {
+    availableFunctions: {
+        fetchJoke
+    },
+    tools: [
+        fetchJokeToolDefinition
+    ]
+};

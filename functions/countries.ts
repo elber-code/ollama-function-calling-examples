@@ -19,3 +19,13 @@ export const fetchCountryDataToolDefinition = {
         }
     }
 };
+
+
+export const countries = {
+    availableFunctions: {
+        fetchCountryData
+    },
+    tools: [
+        fetchCountryDataToolDefinition
+    ]
+};

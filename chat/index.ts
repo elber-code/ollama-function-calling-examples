@@ -1,7 +1,7 @@
 import ollama from 'ollama';
-import { fetchJoke, fetchJokeToolDefinition } from '../functions/joke';
-import { fetchCountryData, fetchCountryDataToolDefinition } from '../functions/countries';
 import readline from 'readline';
+import { commands } from '../functions/commands';
+import { joke } from '../functions/joke';
 
 // Configuration
 const debug = true;
@@ -9,12 +9,20 @@ const model = 'granite4:tiny-h';
 const log = debug ? console.log : () => { };
 
 // Mapping of available functions
-const availableFunctions = {
-    fetchJoke: fetchJoke,
-    fetchCountryData: fetchCountryData
-};
 
-const tools = [fetchJokeToolDefinition, fetchCountryDataToolDefinition];
+const functions = [commands, joke]; // Add more function modules as needed
+
+const availableFunctions = functions.reduce((acc, action) => {
+    return { ...acc, ...action.availableFunctions };
+}, {} as { [key: string]: Function });
+
+const tools = functions.reduce((acc, func) => {
+    return [...acc, ...func.tools];
+}, [] as any[]);
+
+log('\n' + '─'.repeat(50));
+log('Available functions:', Object.keys(availableFunctions));
+log('\n' + '─'.repeat(50));
 
 // Chat processing function
 const messages: { role: string; content: string }[] = [];
