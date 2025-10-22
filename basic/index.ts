@@ -1,25 +1,27 @@
 import ollama from 'ollama';
 import { fetchJoke, fetchJokeToolDefinition } from '../functions/joke';
 import { fetchCountryData, fetchCountryDataToolDefinition } from '../functions/countries';
+import { searchCommandHistory, searchCommandHistoryDefinition } from '../functions/commands';
 
 // Configuration
-const debug = true;
-const model = 'granite4:tiny-h';
+const debug = process.env.DEBUG === 'true' || false;
+const model = process.env.MODEL || 'granite4:tiny-h';
 const log = debug ? console.log : () => { };
 
-// Mapping of available functions
+// Mapeo de funciones disponibles
 const availableFunctions = {
     fetchJoke: fetchJoke,
-    fetchCountryData: fetchCountryData
+    fetchCountryData: fetchCountryData,
+    searchCommandHistory: searchCommandHistory
 };
 
-const tools = [fetchJokeToolDefinition, fetchCountryDataToolDefinition];
+const tools = [fetchJokeToolDefinition, fetchCountryDataToolDefinition, searchCommandHistoryDefinition];
 
 // Export the main function
 export async function main() {
     // Get message from command line arguments
     const userMessage = process.argv.slice(2).join(' ') || 'Tell me a joke';
-    log('Pregunta:', userMessage);
+    log('Question:', userMessage);
 
     const messages: { role: string; content: string }[] = [
         { role: 'user', content: userMessage }
@@ -41,14 +43,14 @@ export async function main() {
             const functionToCall = availableFunctions[functionName];
 
             if (functionToCall) {
-                log(`\n🔧 Ejecutando: ${functionName}`);
+                log(`\n🔧 Executing: ${functionName}`);
                 const output = await functionToCall(tool.function.arguments as any); // Call the function
                 messages.push({
                     role: 'tool',
                     content: JSON.stringify(output),
                 });
             } else {
-                log(`❌ Función ${functionName} no encontrada`);
+                log(`❌ Function ${functionName} not found`);
             }
         }
 
@@ -57,9 +59,9 @@ export async function main() {
             messages: messages
         });
 
-        console.log('Response:\n', toolsResponse.message.content); // response
+        console.log(toolsResponse.message.content); // response
     } else {
-        console.log('Response:\n', response.message.content); // response
+        console.log(response.message.content); // response
     }
 }
 

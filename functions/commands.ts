@@ -2,6 +2,9 @@ import { promises as fs } from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 
+const debug = process.env.DEBUG === 'true';
+const log = debug ? console.log : () => { };
+
 interface CommandSearchResult {
     query: string;
     matchedCommands: string[];
@@ -45,7 +48,7 @@ export async function searchCommandHistory({ query }: { query: string }): Promis
                 await fs.access(historyFile);
                 historyContent = await fs.readFile(historyFile, 'utf8');
                 usedFile = historyFile;
-                console.log(`📂 Reading history from: ${historyFile}`);
+                log(`📂 Reading history from: ${historyFile}`);
                 break;
             } catch (err) {
                 continue;
