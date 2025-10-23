@@ -4,8 +4,8 @@ import { fetchCountryData, fetchCountryDataToolDefinition } from '../functions/c
 import readline from 'readline';
 
 // Configuration
-const debug = true;
-const model = 'granite4:tiny-h';
+const debug = process.env.DEBUG === 'true';
+const model = process.env.MODEL || 'granite4:tiny-h';
 const log = debug ? console.log : () => { };
 
 // Mapping of available functions

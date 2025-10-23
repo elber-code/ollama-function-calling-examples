@@ -2,15 +2,16 @@ import ollama from 'ollama';
 import readline from 'readline';
 import { commands } from '../functions/commands';
 import { joke } from '../functions/joke';
+import { countries } from '../functions/countries';
 
 // Configuration
-const debug = true;
-const model = 'granite4:tiny-h';
+const debug = process.env.DEBUG === 'true';
+const model = process.env.MODEL || 'granite4:tiny-h';
 const log = debug ? console.log : () => { };
 
 // Mapping of available functions
 
-const functions = [commands, joke]; // Add more function modules as needed
+const functions = [commands, joke, countries]; // Add more function modules as needed
 
 const availableFunctions = functions.reduce((acc, action) => {
     return { ...acc, ...action.availableFunctions };

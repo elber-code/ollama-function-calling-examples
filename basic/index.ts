@@ -4,7 +4,7 @@ import { fetchCountryData, fetchCountryDataToolDefinition } from '../functions/c
 import { searchCommandHistory, searchCommandHistoryDefinition } from '../functions/commands';
 
 // Configuration
-const debug = process.env.DEBUG === 'true' || false;
+const debug = process.env.DEBUG === 'true';
 const model = process.env.MODEL || 'granite4:tiny-h';
 const log = debug ? console.log : () => { };
 
